@@ -4,6 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script>
+/* Christmas theme — early apply (runs before first paint, so it also works on the
+   device chooser / login screen and never flashes the normal theme first). */
+(function(){try{var s=JSON.parse(localStorage.getItem('kw_theme_xmas')||'null');
+if(s&&s.enabled===true)document.documentElement.classList.add('kw-xmas');}catch(e){}})();
+</script>
 <title>Kelvin Warehousing – Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -3101,6 +3107,41 @@ select.qbill-input{
         <div class="admin-stat"><div class="admin-stat-n" id="adm-today">0</div><div class="admin-stat-l">Today</div></div>
         <div class="admin-stat"><div class="admin-stat-n" id="adm-users">0</div><div class="admin-stat-l">Users</div></div>
       </div>
+    </div>
+
+    <!-- Seasonal Appearance (Christmas Theme) -->
+    <div class="admin-section kwx-card" id="kwx-settings">
+      <div class="admin-section-title">🎄 Seasonal Appearance</div>
+      <div class="kwx-row">
+        <div>
+          <div class="kwx-name">Christmas Theme</div>
+          <div class="kwx-desc">Transform your entire application into a festive Christmas experience.</div>
+        </div>
+        <label class="kwx-switch" id="kwx-switch" for="kwx-toggle" title="Toggle Christmas Theme">
+          <input type="checkbox" id="kwx-toggle" role="switch" aria-label="Christmas Theme" onchange="KWXmas.toggle(this.checked)">
+          <span class="kwx-track"><span class="kwx-thumb" id="kwx-thumb"></span></span>
+        </label>
+      </div>
+      <div class="kwx-status">
+        <span class="kwx-badge off" id="kwx-badge">INACTIVE</span>
+        <small id="kwx-status-sub">Switch on to apply instantly — no refresh needed.</small>
+      </div>
+      <div class="kwx-preview" aria-hidden="true">
+        <div class="p-stars"></div>
+        <div class="p-lights"></div>
+        <div class="p-tree"></div><div class="p-tree r"></div>
+        <div class="p-body">
+          <div class="p-title">Kelvin Warehousing</div>
+          <div class="p-sub">Christmas Edition</div>
+          <div class="p-kpis">
+            <div class="p-kpi"><b>12</b><i>Total</i></div>
+            <div class="p-kpi"><b>4</b><i>Today</i></div>
+            <div class="p-kpi"><b>7</b><i>Month</i></div>
+          </div>
+        </div>
+        <div class="p-tag">PREVIEW</div>
+      </div>
+      <div class="kwx-note">Saved on this device and synced to your other devices. Your Mobile / Desktop view setting is not affected.</div>
     </div>
 
     <!-- Management -->
@@ -14024,5 +14065,456 @@ html.mode-mobile.wide-screen{background:#050505;}
 html.mode-mobile.wide-screen body{max-width:440px;margin:0 auto;box-shadow:0 0 0 1px #222,0 0 60px rgba(0,0,0,.6);min-height:100vh;}
 html.mode-mobile.wide-screen .bottom-nav{left:50% !important;right:auto !important;width:440px;margin-left:-220px;}
 </style>
+<style id="kw-xmas-css">
+/* ═══════════════════════════════════════════════════════════════════
+   CHRISTMAS THEME — SEASONAL APPEARANCE (self-contained, opt-in)
+   Everything below is scoped under  html.kw-xmas  so that with the
+   theme OFF this block has zero effect on the original look.
+   Colours are CSS variables; assets are inline SVG (no new requests).
+═══════════════════════════════════════════════════════════════════ */
+:root{
+  --kwx-lights:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='26' viewBox='0 0 96 26'%3E%3Cstyle%3E.a%7Banimation:ta 1.8s ease-in-out infinite%7D.b%7Banimation:tb 1.8s ease-in-out infinite%7D%40keyframes ta%7B0%25,100%25%7Bopacity:1%7D50%25%7Bopacity:.3%7D%7D%40keyframes tb%7B0%25,100%25%7Bopacity:.3%7D50%25%7Bopacity:1%7D%7D%40media (prefers-reduced-motion:reduce)%7B.a,.b%7Banimation:none%7D%7D%3C/style%3E%3Cpath d='M0 2 Q12 15 24 2 Q36 15 48 2 Q60 15 72 2 Q84 15 96 2' fill='none' stroke='%230d4425' stroke-width='4.6'/%3E%3Cpath d='M0 2 Q12 15 24 2 Q36 15 48 2 Q60 15 72 2 Q84 15 96 2' fill='none' stroke='%2338b26d' stroke-width='1.5' stroke-dasharray='2 3'/%3E%3Ccircle cx='24' cy='2.4' r='2' fill='%23C62828'/%3E%3Ccircle cx='72' cy='2.4' r='2' fill='%23C62828'/%3E%3Ccircle cx='48' cy='2.4' r='1.7' fill='%23D4AF37'/%3E%3Ccircle cx='0' cy='2.4' r='1.7' fill='%23D4AF37'/%3E%3Cg class='a'%3E%3Crect x='10.4' y='10.5' width='3.2' height='3' fill='%231b1b1b'/%3E%3Cellipse cx='12' cy='17.6' rx='6.6' ry='7.4' fill='%23ff4545' opacity='.20'/%3E%3Cellipse cx='12' cy='17.6' rx='3.4' ry='4.6' fill='%23ff4545'/%3E%3Cellipse cx='11' cy='15.8' rx='1' ry='1.6' fill='%23fff' opacity='.65'/%3E%3Crect x='58.4' y='10.5' width='3.2' height='3' fill='%231b1b1b'/%3E%3Cellipse cx='60' cy='17.6' rx='6.6' ry='7.4' fill='%23ffd34d' opacity='.20'/%3E%3Cellipse cx='60' cy='17.6' rx='3.4' ry='4.6' fill='%23ffd34d'/%3E%3Cellipse cx='59' cy='15.8' rx='1' ry='1.6' fill='%23fff' opacity='.65'/%3E%3C/g%3E%3Cg class='b'%3E%3Crect x='34.4' y='10.5' width='3.2' height='3' fill='%231b1b1b'/%3E%3Cellipse cx='36' cy='17.6' rx='6.6' ry='7.4' fill='%233ddc84' opacity='.20'/%3E%3Cellipse cx='36' cy='17.6' rx='3.4' ry='4.6' fill='%233ddc84'/%3E%3Cellipse cx='35' cy='15.8' rx='1' ry='1.6' fill='%23fff' opacity='.65'/%3E%3Crect x='82.4' y='10.5' width='3.2' height='3' fill='%231b1b1b'/%3E%3Cellipse cx='84' cy='17.6' rx='6.6' ry='7.4' fill='%23fff1c9' opacity='.20'/%3E%3Cellipse cx='84' cy='17.6' rx='3.4' ry='4.6' fill='%23fff1c9'/%3E%3Cellipse cx='83' cy='15.8' rx='1' ry='1.6' fill='%23fff' opacity='.65'/%3E%3C/g%3E%3C/svg%3E");
+  --kwx-tree:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 172'%3E%3Cstyle%3E.t1%7Banimation:tw 2.2s ease-in-out infinite%7D.t2%7Banimation:tw 2.2s ease-in-out -1.1s infinite%7D.st%7Banimation:sp 2.6s ease-in-out infinite;transform-origin:60px 14px%7D%40keyframes tw%7B0%25,100%25%7Bopacity:1%7D50%25%7Bopacity:.25%7D%7D%40keyframes sp%7B0%25,100%25%7Btransform:scale(1)%7D50%25%7Btransform:scale(1.18)%7D%7D%40media (prefers-reduced-motion:reduce)%7B.t1,.t2,.st%7Banimation:none%7D%7D%3C/style%3E%3Ccircle cx='60' cy='14' r='13' fill='%23D4AF37' opacity='.22'/%3E%3Cpolygon class='st' points='60,3 63.5,10.5 71.5,11.5 65.5,17 67.2,25 60,21 52.8,25 54.5,17 48.5,11.5 56.5,10.5' fill='%23F1D77A' stroke='%23D4AF37' stroke-width='1'/%3E%3Crect x='52' y='144' width='16' height='20' rx='2' fill='%235b3a1e'/%3E%3Cpolygon points='60,22 94,72 26,72' fill='%23166534'/%3E%3Cpolygon points='60,46 104,108 16,108' fill='%2315803d'/%3E%3Cpolygon points='60,80 114,146 6,146' fill='%231a9448'/%3E%3Cpolygon points='60,22 94,72 60,66' fill='%230f4a28' opacity='.45'/%3E%3Cpolygon points='60,46 104,108 60,100' fill='%230f4a28' opacity='.4'/%3E%3Cpolygon points='60,80 114,146 60,136' fill='%230f4a28' opacity='.4'/%3E%3Cpath d='M26 72 Q34 66 42 72 T58 72 T74 72 T90 72 L94 72 L60 22 Z' fill='%23fff' opacity='.0'/%3E%3Cpath d='M16 108 q7 -8 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 q4 0 4 0 L16 108Z' fill='%23fff' opacity='.92'/%3E%3Cpath d='M6 146 q7 -8 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0 L6 146Z' fill='%23fff' opacity='.92'/%3E%3Cpath d='M26 72 q6 -7 12 0 t12 0 t12 0 t12 0 t10 0 L26 72Z' fill='%23fff' opacity='.92'/%3E%3Cpath d='M32 68 Q60 84 90 66' fill='none' stroke='%23F1D77A' stroke-width='1.6' stroke-dasharray='1 4' stroke-linecap='round'/%3E%3Cpath d='M22 104 Q60 126 98 102' fill='none' stroke='%23F1D77A' stroke-width='1.6' stroke-dasharray='1 4' stroke-linecap='round'/%3E%3Cpath d='M14 140 Q60 166 106 138' fill='none' stroke='%23F1D77A' stroke-width='1.6' stroke-dasharray='1 4' stroke-linecap='round'/%3E%3Cg class='t1'%3E%3Ccircle cx='52' cy='56' r='3.4' fill='%23ef4444'/%3E%3Ccircle cx='40' cy='92' r='3.4' fill='%23D4AF37'/%3E%3Ccircle cx='76' cy='96' r='3.4' fill='%23ef4444'/%3E%3Ccircle cx='30' cy='128' r='3.6' fill='%23ef4444'/%3E%3Ccircle cx='88' cy='126' r='3.6' fill='%23D4AF37'/%3E%3C/g%3E%3Cg class='t2'%3E%3Ccircle cx='68' cy='58' r='3.4' fill='%23D4AF37'/%3E%3Ccircle cx='60' cy='94' r='3.4' fill='%23fff'/%3E%3Ccircle cx='52' cy='122' r='3.6' fill='%23D4AF37'/%3E%3Ccircle cx='72' cy='124' r='3.6' fill='%23ef4444'/%3E%3Ccircle cx='100' cy='138' r='3' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E");
+  --kwx-hat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 44'%3E%3Cpath d='M6 34 C6 16 18 5 36 7 C32 15 36 26 46 34 Z' fill='%23C62828'/%3E%3Cpath d='M6 34 C6 22 12 13 20 9 C14 18 15 27 20 34 Z' fill='%238E1B1B' opacity='.55'/%3E%3Crect x='2' y='31' width='48' height='10' rx='5' fill='%23fff'/%3E%3Ccircle cx='38' cy='7' r='5.5' fill='%23fff'/%3E%3C/svg%3E");
+  --kwx-drift:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 V9 Q10 2 20 8 Q30 3 40 8 Q50 1 60 8 Q70 3 80 8 Q90 2 100 8 Q110 3 120 9 V14 Z' fill='%23ffffff' opacity='.96'/%3E%3Cpath d='M0 14 V12 Q15 8 30 12 Q45 7 60 12 Q75 8 90 12 Q105 8 120 12 V14Z' fill='%23cfe3d6'/%3E%3C/svg%3E");
+  --kwx-hills:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 160 V92 Q150 40 330 84 T700 72 T1000 70 T1200 84 V160Z' fill='%23ffffff' opacity='.07'/%3E%3Cpath d='M0 160 V120 Q200 78 420 112 T820 104 T1200 112 V160Z' fill='%23ffffff' opacity='.13'/%3E%3Cpath d='M0 160 V140 Q250 112 520 136 T1200 134 V160Z' fill='%23ffffff' opacity='.24'/%3E%3C/svg%3E");
+  --kwx-starsA:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cstyle%3E.s1%7Banimation:st 3s ease-in-out infinite%7D.s2%7Banimation:st 3s ease-in-out -1s infinite%7D.s3%7Banimation:st 3s ease-in-out -2s infinite%7D%40keyframes st%7B0%25,100%25%7Bopacity:.9%7D50%25%7Bopacity:.15%7D%7D%40media (prefers-reduced-motion:reduce)%7B.s1,.s2,.s3%7Banimation:none%7D%7D%3C/style%3E%3Ccircle class='s1' cx='20' cy='30' r='1.4' fill='%23fff'/%3E%3Ccircle class='s2' cx='90' cy='70' r='1' fill='%23F1D77A'/%3E%3Ccircle class='s3' cx='160' cy='20' r='1.6' fill='%23fff'/%3E%3Ccircle class='s1' cx='220' cy='90' r='1.1' fill='%23F1D77A'/%3E%3Ccircle class='s2' cx='50' cy='140' r='1.2' fill='%23fff'/%3E%3Ccircle class='s3' cx='130' cy='170' r='1.5' fill='%23F1D77A'/%3E%3Ccircle class='s1' cx='210' cy='200' r='1.2' fill='%23fff'/%3E%3Ccircle class='s2' cx='70' cy='225' r='1' fill='%23fff'/%3E%3Ccircle class='s3' cx='180' cy='130' r='0.9' fill='%23fff'/%3E%3C/svg%3E");
+  --kwx-starsB:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='410' height='410' viewBox='0 0 410 410'%3E%3Cstyle%3E.s1%7Banimation:st 3s ease-in-out infinite%7D.s2%7Banimation:st 3s ease-in-out -1s infinite%7D.s3%7Banimation:st 3s ease-in-out -2s infinite%7D%40keyframes st%7B0%25,100%25%7Bopacity:.9%7D50%25%7Bopacity:.15%7D%7D%40media (prefers-reduced-motion:reduce)%7B.s1,.s2,.s3%7Banimation:none%7D%7D%3C/style%3E%3Ccircle class='s3' cx='40' cy='60' r='1.2' fill='%23fff'/%3E%3Ccircle class='s1' cx='150' cy='30' r='1' fill='%23F1D77A'/%3E%3Ccircle class='s2' cx='300' cy='80' r='1.5' fill='%23fff'/%3E%3Ccircle class='s3' cx='370' cy='190' r='1' fill='%23F1D77A'/%3E%3Ccircle class='s1' cx='80' cy='230' r='1.4' fill='%23fff'/%3E%3Ccircle class='s2' cx='230' cy='260' r='1.1' fill='%23fff'/%3E%3Ccircle class='s1' cx='330' cy='350' r='1.3' fill='%23F1D77A'/%3E%3Ccircle class='s3' cx='120' cy='360' r='1' fill='%23fff'/%3E%3C/svg%3E");
+}
+html.kw-xmas{
+  --x-red:#C62828; --x-red2:#E53935; --x-red-d:#8E1B1B;
+  --x-pine:#14532D; --x-green:#16A34A; --x-snow:#FFFFFF;
+  --x-gold:#D4AF37; --x-gold2:#F1D77A; --x-night:#07130E; --x-night2:#0B2418;
+  /* re-map the app's existing design tokens → Christmas palette */
+  --ink:#07130E; --ink2:#12301F; --mid:#56665C; --soft:#8FA096; --line:#E1EBE4;
+  --fire:#C62828; --fire2:#9F1D1D; --fire-pale:#FDECEC; --fire-glow:rgba(198,40,40,.16);
+  --ok:#16A34A; --ok-pale:#ECFDF3;
+  --sh:0 2px 8px rgba(0,18,8,.16),0 12px 32px rgba(0,18,8,.26);
+  --sh2:0 4px 16px rgba(0,18,8,.2),0 24px 64px rgba(0,18,8,.34);
+  background-color:#07130E !important;
+  background-image:radial-gradient(1100px 520px at 50% -8%,rgba(22,163,74,.20),transparent 62%),radial-gradient(700px 420px at 100% 100%,rgba(198,40,40,.13),transparent 65%),linear-gradient(180deg,#07130E 0%,#0A1F15 100%) !important;
+  background-repeat:no-repeat !important;
+  background-attachment:fixed !important;
+}
+html.kw-xmas body{background:transparent !important}
+html.kw-xmas.mode-mobile.wide-screen{background-color:#07130E !important}
+
+/* ── Top bar: deep green, gold hairline, hanging lights + garland ── */
+html.kw-xmas .topbar{background:linear-gradient(90deg,#07130E 0%,#0F3B22 50%,#07130E 100%);border-bottom:1px solid rgba(212,175,55,.5);box-shadow:0 2px 18px rgba(0,0,0,.5);margin-bottom:12px}
+html.kw-xmas .topbar::before{content:'';position:absolute;left:0;right:0;top:100%;height:26px;background:var(--kwx-lights) repeat-x 0 0/96px 26px;pointer-events:none;z-index:1}
+html.kw-xmas .bname{text-shadow:0 0 14px rgba(212,175,55,.4)}
+html.kw-xmas .bname::after{content:' 🎄'}
+html.kw-xmas .btag,html.kw-xmas #topbar-type{color:var(--x-gold) !important}
+html.kw-xmas .brand{position:relative}
+html.kw-xmas .brand::before{content:'';position:absolute;left:-6px;top:-5px;width:28px;height:24px;background:var(--kwx-hat) no-repeat center/contain;transform:rotate(-16deg);z-index:3;pointer-events:none}
+html.kw-xmas .kw-logo{box-shadow:0 0 0 2px rgba(212,175,55,.65),0 0 14px rgba(212,175,55,.35)}
+html.kw-xmas .user-pill{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(212,175,55,.3)}
+html.kw-xmas .admin-badge{background:var(--x-red)}
+html.kw-xmas .user-pill .u-dot.admin-dot{background:var(--x-red)}
+
+/* ── Vehicle category buttons ── */
+html.kw-xmas .type-btn{position:relative;border-color:rgba(212,175,55,.35);background:linear-gradient(180deg,#fff,#F2F8F4)}
+html.kw-xmas .type-btn.active{background:linear-gradient(145deg,#D32F2F,#8E1B1B);border-color:var(--x-gold);box-shadow:0 4px 16px rgba(198,40,40,.45),0 0 0 1px rgba(212,175,55,.5)}
+html.kw-xmas .type-btn.active::before{content:'★';position:absolute;top:3px;right:7px;font-size:9px;color:var(--x-gold2)}
+
+/* ── KPI cards ── */
+html.kw-xmas .kpi{background:linear-gradient(180deg,#fff 0%,#F1F8F3 100%);border-color:rgba(212,175,55,.4)}
+html.kw-xmas .kpi::after{background:linear-gradient(90deg,var(--x-red),var(--x-gold))}
+html.kw-xmas .kpi-2w::after{background:linear-gradient(90deg,#14532D,#16A34A)}
+html.kw-xmas .kpi-4w::after{background:linear-gradient(90deg,#C62828,#E53935)}
+html.kw-xmas .kpi-3w::after{background:linear-gradient(90deg,#B8921F,#F1D77A)}
+html.kw-xmas .kpi-hv::after{background:linear-gradient(90deg,#16A34A,#C62828)}
+
+/* ── Section labels, cards, forms ── */
+html.kw-xmas .sec-label{color:var(--x-gold)}
+html.kw-xmas .sec-label::before{content:'❄';font-size:11px;color:var(--x-gold2)}
+html.kw-xmas .sec-label::after{background:linear-gradient(90deg,rgba(212,175,55,.45),transparent)}
+html.kw-xmas .fc,html.kw-xmas .rec-card,html.kw-xmas .admin-section,html.kw-xmas .anl-card{border:1px solid rgba(212,175,55,.38)}
+html.kw-xmas .fc{position:relative}
+html.kw-xmas .fc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--x-red),var(--x-gold) 50%,var(--x-green));z-index:2;pointer-events:none}
+html.kw-xmas .fc-head{background:linear-gradient(135deg,#F2F9F5,#fff);border-bottom-color:rgba(20,83,45,.12)}
+html.kw-xmas .fc-title::before{background:linear-gradient(180deg,var(--x-red),var(--x-green))}
+html.kw-xmas .fc-badge{border-color:rgba(198,40,40,.28)}
+html.kw-xmas .frow{border-bottom-color:#EAF1EC}
+html.kw-xmas .finput:focus{border-bottom-color:var(--x-gold)}
+html.kw-xmas .search-box input:focus,html.kw-xmas .release-search-wrap input:focus,html.kw-xmas .trash-search-wrap input:focus{border-color:var(--x-gold);box-shadow:0 0 0 3px rgba(212,175,55,.2)}
+html.kw-xmas .pill.sel{box-shadow:0 2px 8px rgba(198,40,40,.35)}
+html.kw-xmas .disclaimer-box,html.kw-xmas .out-section{background:linear-gradient(135deg,#FFF7F6,#FDECEC);border-color:rgba(198,40,40,.25)}
+html.kw-xmas .ai-bar{background:linear-gradient(135deg,#0B2418,#14532D);box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
+html.kw-xmas .ai-ic,html.kw-xmas .ai-chip{border-color:rgba(212,175,55,.5)}
+html.kw-xmas .empty-state{color:#9FB7A8}
+html.kw-xmas .empty-state::after{content:'';display:block;width:58px;height:84px;margin:16px auto 0;background:var(--kwx-tree) no-repeat center/contain;opacity:.95}
+
+/* ── Buttons ── */
+html.kw-xmas .btn-fire{background:linear-gradient(135deg,#D32F2F,#A31F1F);box-shadow:0 4px 14px rgba(198,40,40,.4),inset 0 0 0 1px rgba(212,175,55,.45)}
+html.kw-xmas .btn-fire:active{background:#8E1B1B}
+html.kw-xmas .btn-dark,html.kw-xmas .btn-pdf,html.kw-xmas .ie-btn-import{background:linear-gradient(135deg,#14532D,#0B2418);box-shadow:0 4px 12px rgba(0,0,0,.25),inset 0 0 0 1px rgba(212,175,55,.35)}
+html.kw-xmas .ie-btn-export{background:linear-gradient(135deg,#D32F2F,#A31F1F)}
+html.kw-xmas .qb-fab,html.kw-xmas .qbill-btn-generate,html.kw-xmas .timeout-btn-continue{background:linear-gradient(135deg,#D32F2F,#8E1B1B);box-shadow:0 4px 20px rgba(198,40,40,.5),0 0 0 2px rgba(212,175,55,.55)}
+html.kw-xmas .qbill-logo,html.kw-xmas .att-icon,html.kw-xmas .anl-hero-icon{background:linear-gradient(135deg,#D32F2F,#8E1B1B);box-shadow:0 6px 18px rgba(198,40,40,.45),0 0 0 1px rgba(212,175,55,.5)}
+html.kw-xmas .qbill-stripe,html.kw-xmas .wc-unlock-fill{background:linear-gradient(90deg,var(--x-red),var(--x-gold),var(--x-green))}
+html.kw-xmas .qbill-total-val,html.kw-xmas .anl-month-label,html.kw-xmas .anl-bar-val,html.kw-xmas .anl-table .anl-td-fire,html.kw-xmas .anl-day-date.today-text,html.kw-xmas .anl-day-total.today-total{color:var(--x-red)}
+
+/* ── Bottom navigation: dark green, snow drift on top ── */
+html.kw-xmas .bottom-nav{background:linear-gradient(180deg,#0E2F1E,#07130E);border-top:1px solid rgba(212,175,55,.5);box-shadow:0 -6px 22px rgba(0,0,0,.45)}
+html.kw-xmas .bottom-nav::before{content:'';position:absolute;left:0;right:0;top:-11px;height:12px;background:var(--kwx-drift) repeat-x 0 0/120px 12px;pointer-events:none}
+html.kw-xmas .bn-btn .bn-label{color:#8FB09B}
+html.kw-xmas .bn-btn.active .bn-label{color:var(--x-gold)}
+html.kw-xmas .bn-btn.active .bn-icon{filter:drop-shadow(0 0 6px rgba(212,175,55,.7))}
+
+/* ── Modals, drawers, popups ── */
+html.kw-xmas .ie-modal,html.kw-xmas .drawer,html.kw-xmas .confirm-modal,html.kw-xmas .release-confirm-modal,html.kw-xmas .timeout-card,html.kw-xmas .qbill-sheet{border-top:4px solid var(--x-red);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(212,175,55,.35)}
+html.kw-xmas .ie-modal h3{color:var(--x-pine)}
+html.kw-xmas .drawer-head{background:linear-gradient(135deg,#F2F9F5,#fff)}
+html.kw-xmas .toast{background:linear-gradient(135deg,#14532D,#07130E);box-shadow:0 8px 28px rgba(0,0,0,.4),inset 0 0 0 1px rgba(212,175,55,.5)}
+html.kw-xmas .toast-dot{background:var(--x-gold)}
+
+/* ── Admin / Settings panel ── */
+html.kw-xmas .admin-section-title{color:var(--x-pine)}
+html.kw-xmas .admin-section-title::after{background:linear-gradient(90deg,rgba(212,175,55,.6),transparent)}
+html.kw-xmas .mgmt-card:hover{border-color:rgba(212,175,55,.6)}
+html.kw-xmas .usr-btn:hover{border-color:rgba(198,40,40,.4)}
+
+/* ── Analytics / Trash / Release / Attendance / Salary / ID ── */
+html.kw-xmas #view-analytics{background:transparent}
+html.kw-xmas .anl-hero{background:linear-gradient(160deg,#07130E 0%,#0F3B22 45%,#07130E 100%)}
+html.kw-xmas .anl-hero .anl-month-label{color:var(--x-gold2)}
+html.kw-xmas .anl-hero::before{background:radial-gradient(circle,rgba(212,175,55,.2),transparent 65%)}
+html.kw-xmas .anl-sec-label{color:var(--x-gold)}
+html.kw-xmas .anl-sec-label::after{background:rgba(212,175,55,.3)}
+html.kw-xmas .anl-card-title::before{background:linear-gradient(180deg,var(--x-red),var(--x-green))}
+html.kw-xmas .anl-card-badge,html.kw-xmas .anl-export-btn{color:var(--x-red)}
+html.kw-xmas .anl-export-btn{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.4);color:var(--x-gold2)}
+html.kw-xmas .anl-bar{background:linear-gradient(180deg,#D32F2F,#16A34A)}
+html.kw-xmas .anl-day-row.today-row{border-left-color:var(--x-red)}
+html.kw-xmas .anl-day-dot.has-entries{background:var(--x-red)}
+html.kw-xmas .trash-header{background:linear-gradient(135deg,#2a0d0d,#4a1414);box-shadow:inset 0 -2px 0 rgba(212,175,55,.5)}
+html.kw-xmas .release-header{background:linear-gradient(135deg,#07130E,#14532D);box-shadow:inset 0 -2px 0 rgba(212,175,55,.5)}
+html.kw-xmas .att-header{background:linear-gradient(135deg,#0F3B22,#07130E);box-shadow:inset 0 -2px 0 rgba(212,175,55,.5)}
+html.kw-xmas .att-tab.on{color:var(--x-red);border-bottom-color:var(--x-red)}
+html.kw-xmas .att-jump{border-color:var(--x-red)}
+
+/* ── Login (pre-auth) ── */
+html.kw-xmas #login-screen{background:var(--kwx-hills) no-repeat bottom center/100% 150px,radial-gradient(900px 520px at 50% 0%,rgba(22,163,74,.22),transparent 62%),radial-gradient(600px 400px at 85% 90%,rgba(198,40,40,.16),transparent 65%),linear-gradient(180deg,#040C08 0%,#07130E 55%,#0B2418 100%)}
+html.kw-xmas #login-screen::before,html.kw-xmas #welcome-screen::before{content:'';position:absolute;left:0;right:0;top:0;height:26px;background:var(--kwx-lights) repeat-x 0 0/96px 26px;pointer-events:none;z-index:2}
+html.kw-xmas .login-brand,html.kw-xmas .login-card,html.kw-xmas .login-footer,html.kw-xmas .dc-switch{position:relative;z-index:1}
+html.kw-xmas .login-brand-logo{position:relative;background:linear-gradient(135deg,#D32F2F,#8E1B1B);box-shadow:0 0 28px rgba(198,40,40,.5),0 0 0 2px rgba(212,175,55,.7)}
+html.kw-xmas .login-brand-logo::after{content:'';position:absolute;left:-12px;top:-17px;width:38px;height:33px;background:var(--kwx-hat) no-repeat center/contain;transform:rotate(-14deg)}
+html.kw-xmas .login-brand-name{color:var(--x-gold2);text-shadow:0 0 18px rgba(212,175,55,.4)}
+html.kw-xmas .login-brand-tag{color:#7f9a89}
+html.kw-xmas .login-card{background:linear-gradient(160deg,#102a1c,#0a1a12);border:1px solid rgba(212,175,55,.45);animation:kwxGlow 4.5s ease-in-out infinite alternate}
+@keyframes kwxGlow{from{box-shadow:0 0 0 1px rgba(212,175,55,.18),0 0 34px rgba(198,40,40,.28),0 0 70px rgba(22,163,74,.18),0 28px 80px rgba(0,0,0,.9)}to{box-shadow:0 0 0 1px rgba(212,175,55,.35),0 0 46px rgba(22,163,74,.34),0 0 80px rgba(198,40,40,.2),0 28px 80px rgba(0,0,0,.9)}}
+html.kw-xmas .login-title::after{content:' 🎄'}
+html.kw-xmas .login-sub,html.kw-xmas .user-select-label,html.kw-xmas .login-field-label{color:#7f9a89}
+html.kw-xmas .user-chip{background:#0d2217;border-color:rgba(212,175,55,.25);color:#b7cdbf}
+html.kw-xmas .user-chip:hover{border-color:rgba(212,175,55,.6);color:#fff}
+html.kw-xmas .user-chip.selected{border-color:var(--x-gold);background:linear-gradient(135deg,rgba(198,40,40,.3),rgba(22,163,74,.25));color:#fff;box-shadow:0 0 16px rgba(212,175,55,.25)}
+html.kw-xmas .user-chip.admin-chip .chip-avatar,html.kw-xmas .user-chip.admin-chip.selected .chip-avatar{background:var(--x-red)}
+html.kw-xmas .user-chip .chip-avatar{background:var(--x-green)}
+html.kw-xmas .user-chip.viewer-chip{border-color:rgba(212,175,55,.25) !important}
+html.kw-xmas .user-chip.viewer-chip .chip-avatar{background:var(--x-gold)}
+html.kw-xmas .user-chip.viewer-chip.selected{border-color:var(--x-gold) !important;background:linear-gradient(135deg,rgba(198,40,40,.3),rgba(22,163,74,.25))}
+html.kw-xmas .login-pass-input{background:#07130E;border-color:rgba(212,175,55,.3);color:#fff}
+html.kw-xmas .login-pass-input:focus{border-color:var(--x-gold);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+html.kw-xmas .login-pass-input::placeholder{color:#4d6a59}
+html.kw-xmas .login-btn{background:linear-gradient(135deg,#D32F2F,#8E1B1B);color:#fff;box-shadow:0 8px 26px rgba(198,40,40,.45),inset 0 0 0 1px rgba(212,175,55,.55)}
+html.kw-xmas .login-btn::before{content:'🎄 '}
+html.kw-xmas .login-footer{color:#4d6a59}
+html.kw-xmas .dc-switch{color:#7f9a89}
+html.kw-xmas .pin-dot.filled{background:var(--x-gold);border-color:var(--x-gold)}
+html.kw-xmas #viewer-finance-panel,html.kw-xmas #viewer-pass-modal>div{border-color:rgba(212,175,55,.3)}
+
+/* ── Welcome screen (post-login) ── */
+html.kw-xmas #welcome-screen{background:var(--kwx-hills) no-repeat bottom center/100% 150px,radial-gradient(800px 520px at 50% 0%,rgba(22,163,74,.22),transparent 62%),linear-gradient(180deg,#040C08,#0B2418)}
+html.kw-xmas .wc-bg-grid{background-image:var(--kwx-starsA),var(--kwx-starsB);background-size:260px 260px,410px 410px;animation:none}
+html.kw-xmas .wc-bg-glow{background:radial-gradient(circle,rgba(212,175,55,.16) 0%,transparent 70%)}
+html.kw-xmas .wc-card{background:linear-gradient(145deg,#102a1c,#0a1a12);border-color:rgba(212,175,55,.45);box-shadow:0 0 0 1px rgba(255,255,255,.04),0 32px 100px rgba(0,0,0,.9),0 0 60px rgba(198,40,40,.18),0 0 90px rgba(22,163,74,.14)}
+html.kw-xmas .wc-logo-wrap{position:relative}
+html.kw-xmas .wc-logo-wrap::after{content:'';position:absolute;left:calc(50% - 50px);top:-22px;width:46px;height:40px;background:var(--kwx-hat) no-repeat center/contain;transform:rotate(-14deg);z-index:3}
+html.kw-xmas .wc-logo,html.kw-xmas .wc-avatar.is-operator{background:linear-gradient(145deg,#D32F2F,#8E1B1B);box-shadow:0 8px 32px rgba(198,40,40,.5),0 0 0 2px rgba(212,175,55,.6)}
+html.kw-xmas .wc-subtitle,html.kw-xmas .wc-badge-text.operator-text{color:var(--x-gold2)}
+html.kw-xmas .wc-info-icon.orange{background:rgba(198,40,40,.22)}
+html.kw-xmas .wc-info-icon.green{background:rgba(22,163,74,.22)}
+html.kw-xmas .wc-access-badge.operator-badge-wrap{background:linear-gradient(135deg,rgba(198,40,40,.25),rgba(22,163,74,.14));border-color:rgba(212,175,55,.4)}
+html.kw-xmas .wc-badge-dot.operator-dot{background:var(--x-gold);box-shadow:0 0 8px var(--x-gold)}
+
+/* ── Injected decorations (created by the theme manager, removed when OFF) ── */
+.kwx-stars{position:absolute;inset:0;pointer-events:none;z-index:0;background-image:var(--kwx-starsA),var(--kwx-starsB);background-size:260px 260px,410px 410px}
+.kwx-tree{position:absolute;bottom:14px;width:112px;height:160px;pointer-events:none;z-index:0;background:var(--kwx-tree) no-repeat center bottom/contain;filter:drop-shadow(0 0 18px rgba(22,163,74,.35))}
+.kwx-tree.l{left:max(2vw,14px)}
+.kwx-tree.r{right:max(2vw,14px);transform:scaleX(-1)}
+.kwx-tree.xl{width:150px;height:215px}
+@media (max-width:760px){.kwx-tree{width:64px;height:92px;bottom:8px}.kwx-tree.xl{width:78px;height:112px}}
+@media (max-height:620px){.kwx-tree{display:none}}
+#kwx-snow{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:250}
+
+/* ── Device chooser (shown before login on first visit) ── */
+html.kw-xmas #device-chooser{background:radial-gradient(800px 500px at 50% 0%,rgba(22,163,74,.22),transparent 62%),linear-gradient(180deg,#040C08,#0B2418)}
+html.kw-xmas #device-chooser .dc-logo{background:linear-gradient(135deg,#D32F2F,#8E1B1B)}
+html.kw-xmas #device-chooser .dc-name{color:var(--x-gold2)}
+html.kw-xmas #device-chooser .dc-card{background:linear-gradient(160deg,#102a1c,#0a1a12);border-color:rgba(212,175,55,.45)}
+html.kw-xmas #device-chooser .dc-opt{background:#0d2217;border-color:rgba(212,175,55,.25)}
+html.kw-xmas #device-chooser .dc-opt:hover,html.kw-xmas #device-chooser .dc-opt:focus-visible{border-color:var(--x-gold);background:#143323}
+html.kw-xmas #device-chooser .dc-rec{background:var(--x-gold)}
+html.kw-xmas #device-chooser .dc-remember input{accent-color:#C62828}
+
+/* ── PDF / print documents: only a thin, subtle festive edge ──
+      (the document markup itself is untouched and stays fully readable)   */
+html.kw-xmas #pdf-root::before,html.kw-xmas #pdf-root::after{content:'';position:absolute;left:0;right:0;height:5px;z-index:5;pointer-events:none}
+html.kw-xmas #pdf-root::before{top:0;background:linear-gradient(90deg,#C62828 0%,#C62828 33%,#D4AF37 33%,#D4AF37 66%,#14532D 66%,#14532D 100%)}
+html.kw-xmas #pdf-root::after{bottom:0;background:linear-gradient(90deg,#14532D 0%,#14532D 33%,#D4AF37 33%,#D4AF37 66%,#C62828 66%,#C62828 100%)}
+@media print{html.kw-xmas #pdf-root::before,html.kw-xmas #pdf-root::after{display:none !important}}
+
+/* ═══ Settings → SEASONAL APPEARANCE card (always visible in Admin) ═══ */
+.kwx-card .kwx-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.kwx-name{font-size:14px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px}
+.kwx-desc{font-size:11.5px;color:var(--mid);margin-top:3px;line-height:1.5;max-width:420px}
+.kwx-switch{position:relative;display:inline-block;width:50px;height:28px;flex-shrink:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kwx-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.kwx-track{position:absolute;inset:0;border-radius:28px;background:#cfd6d1;transition:background .25s;pointer-events:none}
+.kwx-thumb{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .25s;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1}
+.kwx-switch input:checked+.kwx-track{background:linear-gradient(135deg,#C62828,#14532D)}
+.kwx-switch input:checked+.kwx-track .kwx-thumb{transform:translateX(22px)}
+.kwx-switch input:focus-visible+.kwx-track{outline:2px solid #D4AF37;outline-offset:2px}
+.kwx-status{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.kwx-badge{font-size:10px;font-weight:800;letter-spacing:1.2px;padding:4px 10px;border-radius:20px;border:1px solid transparent}
+.kwx-badge.off{background:#eef1ef;color:#6b7a71;border-color:#d9e0dc}
+.kwx-badge.on{background:linear-gradient(135deg,#FDECEC,#E7F6EC);color:#14532D;border-color:rgba(212,175,55,.6)}
+.kwx-status small{font-size:11px;color:var(--mid)}
+.kwx-preview{position:relative;overflow:hidden;border-radius:14px;height:150px;border:1px solid rgba(212,175,55,.5);background:var(--kwx-hills) no-repeat bottom center/100% 70px,radial-gradient(420px 220px at 50% 0%,rgba(22,163,74,.28),transparent 65%),linear-gradient(180deg,#040C08,#0B2418);box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
+.kwx-preview .p-stars{position:absolute;inset:0;background-image:var(--kwx-starsA),var(--kwx-starsB);background-size:260px 260px,410px 410px}
+.kwx-preview .p-lights{position:absolute;left:0;right:0;top:0;height:26px;background:var(--kwx-lights) repeat-x 0 0/96px 26px}
+.kwx-preview .p-tree{position:absolute;left:14px;bottom:8px;width:70px;height:100px;background:var(--kwx-tree) no-repeat center bottom/contain}
+.kwx-preview .p-tree.r{left:auto;right:14px;transform:scaleX(-1)}
+.kwx-preview .p-body{position:absolute;left:96px;right:96px;top:34px;text-align:center}
+.kwx-preview .p-title{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#F1D77A;letter-spacing:.3px;line-height:1.15}
+.kwx-preview .p-sub{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#7f9a89;margin-top:3px}
+.kwx-preview .p-kpis{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.kwx-preview .p-kpi{flex:1;max-width:64px;background:linear-gradient(180deg,#fff,#F1F8F3);border-radius:8px;padding:5px 2px 6px;position:relative;overflow:hidden;text-align:center}
+.kwx-preview .p-kpi b{display:block;font-family:'Syne',sans-serif;font-size:13px;color:#07130E;line-height:1}
+.kwx-preview .p-kpi i{display:block;font-style:normal;font-size:6.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#8FA096;margin-top:2px}
+.kwx-preview .p-kpi::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2.5px;background:linear-gradient(90deg,#C62828,#D4AF37)}
+.kwx-preview .p-kpi:nth-child(2)::after{background:linear-gradient(90deg,#14532D,#16A34A)}
+.kwx-preview .p-kpi:nth-child(3)::after{background:linear-gradient(90deg,#B8921F,#F1D77A)}
+.kwx-preview .p-tag{position:absolute;right:8px;bottom:6px;font-size:8px;font-weight:800;letter-spacing:1.4px;color:#F1D77A;opacity:.85}
+@media (max-width:520px){.kwx-preview .p-tree{width:52px;height:76px}.kwx-preview .p-body{left:70px;right:70px}.kwx-preview .p-kpi:nth-child(3){display:none}}
+.kwx-note{font-size:10.5px;color:var(--mid);margin-top:10px;line-height:1.5}
+
+/* ── Reduced motion: stop only the theme's own animations ── */
+@media (prefers-reduced-motion:reduce){
+  html.kw-xmas .login-card{animation:none}
+}
+
+/* bottom-nav icon contrast */
+html.kw-xmas .bn-btn .bn-icon{display:flex;align-items:center;justify-content:center;width:32px;height:24px;margin:-2px 0;border-radius:9px;background:rgba(255,255,255,.9)}
+html.kw-xmas .bn-btn.active .bn-icon{box-shadow:0 0 0 2px var(--x-gold),0 0 10px rgba(212,175,55,.6)}
+/* welcome: admin role colours */
+html.kw-xmas .wc-avatar.is-admin{background:linear-gradient(145deg,#D4AF37,#9a7b1c)}
+html.kw-xmas .wc-access-badge.admin-badge-wrap{background:linear-gradient(135deg,rgba(212,175,55,.22),rgba(198,40,40,.14));border-color:rgba(212,175,55,.5)}
+html.kw-xmas .wc-badge-text.admin-text{color:var(--x-gold2)}
+html.kw-xmas .wc-badge-dot.admin-dot{background:var(--x-gold);box-shadow:0 0 8px var(--x-gold)}
+html.kw-xmas .anl-kpi-card{box-shadow:0 4px 16px rgba(0,0,0,.3)}
+</style>
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   CHRISTMAS THEME MANAGER  (centralised: state · persistence · sync ·
+   snowfall · decorations · Settings UI).  Standalone — it only READS the
+   app's existing helpers (fbUrl, queueAdd, toast…) and never touches
+   inventory data, auth, device-view (mode-*) classes or other settings.
+═══════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var LS_KEY  = 'kw_theme_xmas';                 // { enabled, ts }  — read pre-login
+  var FB_PATH = '/kw3_theme/christmas.json';     // own node: nothing else is overwritten
+  var CLS     = 'kw-xmas';
+  var html    = document.documentElement;
+  var rm      = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  var state = readLocal();
+  var snow  = { on: false, raf: 0, canvas: null, ctx: null, sprite: null, flakes: [], w: 0, h: 0, dpr: 1, last: 0, t: 0 };
+  var zTimer = 0, lastPull = 0, resizeT = 0;
+
+  /* ── persistence ── */
+  function readLocal() {
+    try {
+      var s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+      if (s && typeof s === 'object') return { enabled: s.enabled === true, ts: +s.ts || 0 };
+    } catch (e) {}
+    return { enabled: false, ts: 0 };
+  }
+  function writeLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* ── decorations (login + welcome): created only while the theme is ON ── */
+  function mountDecor() {
+    ['login-screen', 'welcome-screen'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.querySelector('.kwx-inj')) return;
+      var mk = function (cls) { var d = document.createElement('div'); d.className = cls + ' kwx-inj'; d.setAttribute('aria-hidden', 'true'); return d; };
+      var xl = id === 'welcome-screen' ? ' xl' : '';
+      el.insertBefore(mk('kwx-tree r' + xl), el.firstChild);
+      el.insertBefore(mk('kwx-tree l' + xl), el.firstChild);
+      el.insertBefore(mk('kwx-stars'), el.firstChild);
+    });
+  }
+  function unmountDecor() {
+    document.querySelectorAll('.kwx-inj').forEach(function (n) { n.remove(); });
+  }
+
+  /* ── snowfall: one lightweight canvas, sprite-based, ~30–90 flakes ── */
+  function makeSprite() {
+    var c = document.createElement('canvas'); c.width = c.height = 48;
+    var g = c.getContext('2d'), gr = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.42, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 48, 48);
+    return c;
+  }
+  function seed() {
+    var n = Math.round(Math.min(90, Math.max(30, snow.w * snow.h / 26000)));
+    if (snow.w < 700) n = Math.min(n, 46);
+    snow.flakes = [];
+    for (var i = 0; i < n; i++) {
+      var r = 1.7 + Math.pow(Math.random(), 2) * 3.8;                    // mostly small, a few big
+      snow.flakes.push({
+        x: Math.random() * snow.w, y: Math.random() * snow.h, r: r,
+        vy: 18 + r * 13 + Math.random() * 14,                             // bigger = faster
+        amp: 8 + Math.random() * 20, sf: .6 + Math.random() * 1.2, sw: Math.random() * 6.283,   // sway
+        wm: .4 + Math.random() * 1.2, a: Math.min(.95, .42 + r * .1)
+      });
+    }
+  }
+  function resize() {
+    if (!snow.canvas) return;
+    snow.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    snow.w = window.innerWidth; snow.h = window.innerHeight;
+    snow.canvas.width = Math.round(snow.w * snow.dpr); snow.canvas.height = Math.round(snow.h * snow.dpr);
+    snow.ctx.setTransform(snow.dpr, 0, 0, snow.dpr, 0, 0);
+    seed();
+    if (rm.matches) drawStatic();
+  }
+  function drawStatic() {                                                  // reduced motion: calm, still snow
+    var g = snow.ctx; g.clearRect(0, 0, snow.w, snow.h);
+    snow.flakes.forEach(function (f) { g.globalAlpha = f.a * .8; g.drawImage(snow.sprite, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); });
+    g.globalAlpha = 1;
+  }
+  function tick(ts) {
+    if (!snow.on) return;
+    snow.raf = requestAnimationFrame(tick);
+    if (document.hidden) { snow.last = 0; return; }
+    var dt = snow.last ? Math.min((ts - snow.last) / 1000, .05) : .016; snow.last = ts; snow.t += dt;
+    var g = snow.ctx, w = snow.w, h = snow.h, wind = Math.sin(snow.t * .12) * 14 + Math.sin(snow.t * .37) * 5;
+    g.clearRect(0, 0, w, h);
+    for (var i = 0; i < snow.flakes.length; i++) {
+      var f = snow.flakes[i];
+      f.y += f.vy * dt;
+      f.sw += f.sf * dt;
+      f.x += (wind * f.wm + Math.cos(f.sw) * f.amp * f.sf) * dt;           // natural drifting + random sway
+      if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
+      if (f.x < -20) f.x = w + 20; else if (f.x > w + 20) f.x = -20;
+      g.globalAlpha = f.a;
+      g.drawImage(snow.sprite, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+    }
+    g.globalAlpha = 1;
+  }
+  function shown(id, needOpacity) {
+    var e = document.getElementById(id); if (!e) return false;
+    var cs = getComputedStyle(e);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && (!needOpacity || parseFloat(cs.opacity) > .05);
+  }
+  function updateZ() {                                                     // above login/welcome, below nav bars & modals in-app
+    if (!snow.canvas) return;
+    var pre = (shown('login-screen', true) && !document.getElementById('login-screen').classList.contains('hidden')) ||
+              shown('welcome-screen', true) || shown('viewer-finance-panel') || shown('viewer-stock-view');
+    var z = pre ? '10001' : '250';
+    if (snow.canvas.style.zIndex !== z) snow.canvas.style.zIndex = z;
+  }
+  function startSnow() {
+    if (snow.on) return;
+    if (!snow.canvas) {
+      snow.canvas = document.createElement('canvas'); snow.canvas.id = 'kwx-snow'; snow.canvas.setAttribute('aria-hidden', 'true');
+      snow.ctx = snow.canvas.getContext('2d'); snow.sprite = makeSprite();
+    }
+    document.body.appendChild(snow.canvas);
+    snow.on = true; snow.last = 0; resize(); updateZ();
+    zTimer = setInterval(updateZ, 600);
+    if (!rm.matches) snow.raf = requestAnimationFrame(tick);
+  }
+  function stopSnow() {
+    snow.on = false; cancelAnimationFrame(snow.raf); clearInterval(zTimer);
+    if (snow.canvas && snow.canvas.parentNode) snow.canvas.parentNode.removeChild(snow.canvas);
+    snow.flakes = [];
+  }
+
+  /* ── apply / toggle ── */
+  function apply() {
+    html.classList.toggle(CLS, state.enabled);
+    if (state.enabled) { mountDecor(); startSnow(); } else { unmountDecor(); stopSnow(); }
+    syncUI();
+  }
+  function syncUI() {
+    var cb = document.getElementById('kwx-toggle'), badge = document.getElementById('kwx-badge'), sub = document.getElementById('kwx-status-sub'), th = document.getElementById('kwx-thumb');
+    if (cb) cb.checked = state.enabled;
+    if (badge) { badge.textContent = state.enabled ? 'ACTIVE' : 'INACTIVE'; badge.className = 'kwx-badge ' + (state.enabled ? 'on' : 'off'); }
+    if (sub) sub.textContent = state.enabled ? 'Christmas Edition is live across the whole app.' : 'Switch on to apply instantly — no refresh needed.';
+    if (th) th.textContent = state.enabled ? '🎄' : '';
+  }
+  function toggle(on) {
+    state = { enabled: !!on, ts: Date.now() };
+    writeLocal(); apply(); push();
+    if (typeof toast === 'function') toast(state.enabled ? '🎄 Christmas Theme enabled' : 'Christmas Theme disabled');
+  }
+
+  /* ── cross-device sync (own tiny node; failure is silent & never queues forever) ── */
+  function canSync() {
+    try {
+      return typeof firebaseConfigured !== 'undefined' && firebaseConfigured && typeof fbUrl === 'function' &&
+             typeof FIREBASE_API_KEY !== 'undefined' && FIREBASE_API_KEY.indexOf('xxxxxxx') === -1;
+    } catch (e) { return false; }
+  }
+  async function queueIt(payload) {
+    try { if (typeof queueAdd === 'function') { await queueAdd('PUT', FB_PATH, payload); if (typeof updateSyncBadge === 'function') updateSyncBadge(); } } catch (e) {}
+  }
+  async function push() {
+    if (!canSync()) return;
+    var payload = { enabled: state.enabled, ts: state.ts };
+    var online = (typeof _isOnline !== 'undefined') ? _isOnline : navigator.onLine;
+    if (!online) { await queueIt(payload); return; }
+    try {
+      var res = await fetch(await fbUrl(FB_PATH), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!res.ok && res.status >= 500) await queueIt(payload);            // 4xx (rules) → stay local-only
+    } catch (e) { await queueIt(payload); }
+  }
+  async function pull(force) {
+    var now = Date.now();
+    if (!force && now - lastPull < 300000) return;                        // at most one read per 5 min
+    if (!canSync() || !navigator.onLine) return;
+    lastPull = now;
+    try {
+      var res = await fetch(await fbUrl(FB_PATH)); if (!res.ok) return;
+      var txt = await res.text(); if (!txt || txt === 'null') return;
+      var r = JSON.parse(txt);
+      if (r && typeof r.enabled === 'boolean' && typeof r.ts === 'number' && r.ts > state.ts) {
+        state = { enabled: r.enabled, ts: r.ts }; writeLocal(); apply();
+      }
+    } catch (e) {}
+  }
+
+  /* ── init ── */
+  function init() {
+    apply();
+    var lab = document.getElementById('kwx-switch'), cb = document.getElementById('kwx-toggle');
+    if (lab && cb) lab.addEventListener('touchend', function (e) { e.preventDefault(); cb.checked = !cb.checked; toggle(cb.checked); }, { passive: false });
+    window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(resize, 150); });
+    window.addEventListener('orientationchange', function () { setTimeout(resize, 250); });
+    var onVis = function () { if (!document.hidden) pull(false); };
+    document.addEventListener('visibilitychange', onVis); window.addEventListener('focus', onVis);
+    var rmChange = function () { if (snow.on) { stopSnow(); startSnow(); } };
+    if (rm.addEventListener) rm.addEventListener('change', rmChange); else if (rm.addListener) rm.addListener(rmChange);
+    setTimeout(function () { pull(true); }, 2500);                         // works before login (anonymous Firebase auth)
+  }
+  window.KWXmas = { toggle: toggle, isOn: function () { return state.enabled; }, pull: pull };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
 </body>
 </html>
