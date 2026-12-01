@@ -7785,8 +7785,8 @@ function submitForm(e) {
       // move the row: remove it from the old finance's file and add it to
       // the new one, instead of updating in place.
       const newFinanceRaw = (d.financeName || '').trim();
-      const oldKey = oldFinanceRaw ? normalizeFinanceName(oldFinanceRaw).toLowerCase() : '';
-      const newKey = newFinanceRaw ? normalizeFinanceName(newFinanceRaw).toLowerCase() : '';
+      const oldKey = oldFinanceRaw ? excelSyncKey(oldFinanceRaw) : '';
+      const newKey = newFinanceRaw ? excelSyncKey(newFinanceRaw) : '';
       if (oldKey !== newKey) {
         if (oldKey) syncFinanceOpToLocalExcel('delete', oldFinanceRaw, null, d.entryId);
         if (newKey) syncFinanceOpToLocalExcel('create', newFinanceRaw, d, d.entryId);
@@ -10399,6 +10399,13 @@ function normalizeFinanceName(raw) {
   return s;
 }
 
+// IDFC Flow and IDFC Writeoff share ONE Excel link + ONE format.
+// Every other finance keeps its own key (unchanged behaviour).
+function excelSyncKey(raw) {
+  const k = normalizeFinanceName(raw || '').toLowerCase();
+  return /^idfc\b/.test(k) ? 'idfc' : k;
+}
+
 // ════════════════════════════════════
 //  PER-FINANCE CUSTOM EXCEL FORMAT
 //  Each finance can have its own ordered set of columns for its
@@ -10474,8 +10481,19 @@ const DEFAULT_FINANCE_FORMAT = ['srNo','entryId','vehType','regNo','custName','m
 const FINANCE_FORMATS_LS_KEY = 'kw_financeExcelFormats';
 
 function getAllFinanceFormats() {
-  try { return JSON.parse(localStorage.getItem(FINANCE_FORMATS_LS_KEY) || '{}'); }
+  let all;
+  try { all = JSON.parse(localStorage.getItem(FINANCE_FORMATS_LS_KEY) || '{}'); }
   catch (e) { return {}; }
+  // One-time merge: old separate IDFC Flow / IDFC Writeoff formats -> single 'idfc' format
+  if (all['idfc flow'] || all['idfc writeoff']) {
+    if (!(all.idfc && all.idfc.length)) {
+      const src = (all['idfc flow'] && all['idfc flow'].length) ? all['idfc flow'] : all['idfc writeoff'];
+      if (src && src.length) all.idfc = src;
+    }
+    delete all['idfc flow']; delete all['idfc writeoff'];
+    try { localStorage.setItem(FINANCE_FORMATS_LS_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+  return all;
 }
 
 function getFinanceFormat(key) {
@@ -11144,6 +11162,7 @@ async function queuePendingSync(key, displayName, op, record, entryId) {
 }
 
 async function getPendingSyncForKey(key) {
+  await migrateIdfcExcelKeys();
   const db = await openExcelLinkDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(EXCEL_PENDING_STORE, 'readonly');
@@ -11154,6 +11173,7 @@ async function getPendingSyncForKey(key) {
 }
 
 async function getAllPendingSync() {
+  await migrateIdfcExcelKeys();
   const db = await openExcelLinkDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(EXCEL_PENDING_STORE, 'readonly');
@@ -11201,7 +11221,46 @@ async function saveFinanceHandle(key, displayName, handle) {
   });
 }
 
+// One-time merge of old 'idfc flow' / 'idfc writeoff' links + queued syncs into 'idfc'
+let _idfcMigPromise = null;
+function migrateIdfcExcelKeys() {
+  if (_idfcMigPromise) return _idfcMigPromise;
+  _idfcMigPromise = (async () => {
+    try {
+      const db = await openExcelLinkDB();
+      const legacy = ['idfc flow', 'idfc writeoff'];
+      const getAll = (store) => new Promise((res, rej) => {
+        const r = db.transaction(store, 'readonly').objectStore(store).getAll();
+        r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error);
+      });
+      const handles = await getAll(EXCEL_LINK_STORE);
+      const hasNew = handles.some(h => h.key === 'idfc');
+      const legacyRecs = legacy.map(k => handles.find(h => h.key === k)).filter(Boolean);
+      if (legacyRecs.length) {
+        await new Promise((res, rej) => {
+          const tx = db.transaction(EXCEL_LINK_STORE, 'readwrite');
+          const st = tx.objectStore(EXCEL_LINK_STORE);
+          if (!hasNew) st.put({ key: 'idfc', displayName: 'IDFC (Flow + Writeoff)', handle: legacyRecs[0].handle });
+          legacy.forEach(k => st.delete(k));
+          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+        });
+      }
+      const pend = (await getAll(EXCEL_PENDING_STORE)).filter(p => legacy.includes(p.key));
+      if (pend.length) {
+        await new Promise((res, rej) => {
+          const tx = db.transaction(EXCEL_PENDING_STORE, 'readwrite');
+          const st = tx.objectStore(EXCEL_PENDING_STORE);
+          pend.forEach(p => st.put({ ...p, key: 'idfc' }));
+          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+        });
+      }
+    } catch (e) { console.error('IDFC Excel link merge failed', e); }
+  })();
+  return _idfcMigPromise;
+}
+
 async function getFinanceHandle(key) {
+  await migrateIdfcExcelKeys();
   const db = await openExcelLinkDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(EXCEL_LINK_STORE, 'readonly');
@@ -11212,6 +11271,7 @@ async function getFinanceHandle(key) {
 }
 
 async function getAllFinanceHandles() {
+  await migrateIdfcExcelKeys();
   const db = await openExcelLinkDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(EXCEL_LINK_STORE, 'readonly');
@@ -11406,7 +11466,7 @@ async function syncFinanceOpToLocalExcel(op, financeName, record, entryId) {
   if (!excelLinkSupported()) return;
   const raw = (financeName || '').trim();
   if (!raw) return;
-  const key = normalizeFinanceName(raw).toLowerCase();
+  const key = excelSyncKey(raw);
   const rec = await getFinanceHandle(key);
   if (!rec) return;
 
@@ -11471,11 +11531,20 @@ async function renderExcelLinkPanel() {
   const linked = await getAllFinanceHandles();
   const allPending = await getAllPendingSync();
   const optionEls = Array.from(document.querySelectorAll('#financeOptionsDrawer .finance-option'));
-  const names = optionEls.map(d => d.textContent.trim()).filter(Boolean);
+  const names = [];
+  const _seenKeys = new Set();
+  optionEls.forEach(d => {
+    const n = d.textContent.trim();
+    if (!n) return;
+    const k = excelSyncKey(n);
+    if (_seenKeys.has(k)) return;           // IDFC Flow + IDFC Writeoff -> one row
+    _seenKeys.add(k);
+    names.push(k === 'idfc' ? 'IDFC (Flow + Writeoff)' : n);
+  });
 
   let html = '';
   for (const name of names) {
-    const key = normalizeFinanceName(name).toLowerCase();
+    const key = excelSyncKey(name);
     const rec = linked.find(r => r.key === key);
     const hasCustom = financeHasCustomFormat(key);
     const fmtBadge = hasCustom ? ' · <span style="color:var(--acc,#F26522)">custom format</span>' : '';
