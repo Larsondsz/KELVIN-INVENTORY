@@ -2686,11 +2686,8 @@ select.qbill-input{
     </div>
 
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <h3 style="margin:0;font-size:14px">🔗 Auto-Sync to Local Excel</h3>
-        <button type="button" onclick="reconnectAllFinanceExcelFiles()" style="font-size:10px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:transparent;cursor:pointer">Reconnect all</button>
-      </div>
-      <p style="font-size:11px;color:var(--mid);margin-bottom:10px;line-height:1.6">Link a finance company to a local <strong>.xlsx</strong> file on this device (Chrome/Edge desktop only). Every new entry for that finance is appended to the file automatically — no manual export needed. After closing and reopening the browser, tap <strong>Reconnect</strong> once to re-grant write access.</p>
+      <h3 style="margin:0 0 6px;font-size:14px">📋 App Excel Sheets</h3>
+      <p style="font-size:11px;color:var(--mid);margin-bottom:10px;line-height:1.6">No file linking needed. Each finance has its own sheet inside the app, in <strong>your format</strong>. Open it, tap <strong>Copy</strong>, and paste into your Excel. IDFC Flow and IDFC Writeoff are one sheet.</p>
       <div id="excel-link-list" style="max-height:320px;overflow-y:auto;padding-right:2px"></div>
     </div>
 
@@ -2700,11 +2697,31 @@ select.qbill-input{
   </div>
 </div>
 
+<!-- IN-APP FINANCE SHEET -->
+<div class="ie-overlay" id="sheet-overlay" onclick="if(event.target===this)closeFinanceSheet()">
+  <div class="ie-modal" style="max-width:960px;width:calc(100% - 24px);padding:18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+      <h3 style="margin:0">📋 <span id="sheet-title"></span></h3>
+      <button type="button" onclick="closeFinanceSheet()" style="border:none;background:transparent;font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <p id="sheet-info" style="font-size:11px;color:var(--mid);margin-bottom:10px"></p>
+    <div class="ie-btn-row" style="gap:8px;margin-bottom:8px">
+      <button class="ie-btn ie-btn-export" id="sheet-copy-btn" onclick="copyFinanceSheet()">📋 Copy SELECTED (0)</button>
+      <button class="ie-btn" style="background:transparent;border:1px solid var(--line)" onclick="sheetSelect('all')">Select all</button>
+      <button class="ie-btn" style="background:transparent;border:1px solid var(--line)" onclick="sheetSelect('new')">Select NEW</button>
+      <button class="ie-btn" style="background:transparent;border:1px solid var(--line)" onclick="sheetSelect('none')">Clear</button>
+      <button class="ie-btn" style="background:transparent;border:1px solid var(--line)" onclick="openFormatEditor(_sheetKey,_sheetName)">🎛 Format</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid);margin-bottom:10px;cursor:pointer"><input type="checkbox" id="sheet-hdr"> Include header row when copying</label>
+    <div id="sheet-table-wrap" style="overflow:auto;max-height:58vh;border:1px solid var(--line);border-radius:10px"></div>
+  </div>
+</div>
+
 <!-- FINANCE EXCEL FORMAT EDITOR MODAL -->
 <div class="ie-overlay" id="fmt-overlay" onclick="if(event.target===this)closeFormatEditor()">
   <div class="ie-modal" style="max-width:520px">
     <h3 style="margin-bottom:2px">🎛 Excel Format — <span id="fmt-finance-name"></span></h3>
-    <p style="font-size:11px;color:var(--mid);margin-bottom:12px">Pick and order the columns this finance's Excel file should have. Sr No is auto-numbered.</p>
+    <p style="font-size:11px;color:var(--mid);margin-bottom:12px">Pick and order the columns this finance's sheet should have. Sr No is auto-numbered.</p>
 
     <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
       <select id="fmt-field-picker" style="flex:1;padding:9px 10px;border-radius:8px;border:1px solid var(--line);font-size:12px"></select>
@@ -11463,6 +11480,7 @@ function _excelOpLabel(op) {
 // replayed in order automatically next time that finance's file is
 // reconnected.
 async function syncFinanceOpToLocalExcel(op, financeName, record, entryId) {
+  return; // File linking is switched off — entries stay in the app's own Excel sheets (see openFinanceSheet).
   if (!excelLinkSupported()) return;
   const raw = (financeName || '').trim();
   if (!raw) return;
@@ -11520,63 +11538,147 @@ async function flushPendingSyncForFinance(key) {
   }
 }
 
-// Renders the finance link-status list inside the Cloud Sync & Export modal
-async function renderExcelLinkPanel() {
+// Lists every finance with its in-app Excel sheet + Format buttons
+// (Cloud Sync & Export modal). IDFC Flow + IDFC Writeoff = one row.
+function renderExcelLinkPanel() {
   const box = document.getElementById('excel-link-list');
   if (!box) return;
-  if (!excelLinkSupported()) {
-    box.innerHTML = '<div style="font-size:11px;color:var(--mid)">Local Excel auto-link needs Chrome or Edge on a desktop/laptop.</div>';
-    return;
-  }
-  const linked = await getAllFinanceHandles();
-  const allPending = await getAllPendingSync();
   const optionEls = Array.from(document.querySelectorAll('#financeOptionsDrawer .finance-option'));
-  const names = [];
-  const _seenKeys = new Set();
+  const names = [], seen = new Set();
   optionEls.forEach(d => {
     const n = d.textContent.trim();
     if (!n) return;
     const k = excelSyncKey(n);
-    if (_seenKeys.has(k)) return;           // IDFC Flow + IDFC Writeoff -> one row
-    _seenKeys.add(k);
+    if (seen.has(k)) return;
+    seen.add(k);
     names.push(k === 'idfc' ? 'IDFC (Flow + Writeoff)' : n);
   });
-
   let html = '';
   for (const name of names) {
     const key = excelSyncKey(name);
-    const rec = linked.find(r => r.key === key);
-    const hasCustom = financeHasCustomFormat(key);
-    const fmtBadge = hasCustom ? ' · <span style="color:var(--acc,#F26522)">custom format</span>' : '';
-    const pendingCount = allPending.filter(p => p.key === key).length;
-    if (rec) {
-      // Actual current write-permission state — NOT just "a handle is stored".
-      let permGranted = false;
-      try { permGranted = (await rec.handle.queryPermission({ mode: 'readwrite' })) === 'granted'; } catch (e) {}
-      const dot = permGranted ? '🟢' : '🟡';
-      const statusNote = permGranted
-        ? (pendingCount ? ` · <span style="color:#c0392b">${pendingCount} queued — tap Reconnect</span>` : '')
-        : ` · <span style="color:#c0392b">needs reconnect${pendingCount ? ' (' + pendingCount + ' queued)' : ''}</span>`;
-      html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)">
-        <div style="font-size:11.5px;font-weight:600">${dot} ${name}${fmtBadge}${statusNote}</div>
-        <div style="display:flex;gap:6px">
-          <button type="button" onclick="openFormatEditor('${key}','${name.replace(/'/g,"\\'")}')" style="font-size:10px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;cursor:pointer">🎛 Format</button>
-          <button type="button" onclick="reconnectFinanceExcelFile('${key}')" style="font-size:10px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;cursor:pointer">Reconnect</button>
-          <button type="button" onclick="unlinkFinanceExcelFile('${key}','${name.replace(/'/g,"\\'")}')" style="font-size:10px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;cursor:pointer;color:#c0392b">Unlink</button>
-        </div>
-      </div>`;
-    } else {
-      html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)">
-        <div style="font-size:11.5px;color:var(--mid)">⚪ ${name}${fmtBadge}</div>
-        <div style="display:flex;gap:6px">
-          <button type="button" onclick="openFormatEditor('${key}','${name.replace(/'/g,"\\'")}')" style="font-size:10px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;cursor:pointer">🎛 Format</button>
-          <button type="button" onclick="linkFinanceExcelFile('${key}','${name.replace(/'/g,"\\'")}','new')" style="font-size:10px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;cursor:pointer">New file</button>
-          <button type="button" onclick="linkFinanceExcelFile('${key}','${name.replace(/'/g,"\\'")}','existing')" style="font-size:10px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;cursor:pointer">Link existing</button>
-        </div>
-      </div>`;
-    }
+    const count = DB.filter(r => (r.financeName || '').trim() && excelSyncKey(r.financeName) === key).length;
+    const fmtBadge = financeHasCustomFormat(key) ? ' · <span style="color:var(--acc,#F26522)">custom format</span>' : '';
+    const q = name.replace(/'/g, "\\'");
+    html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)">
+      <div style="font-size:11.5px;font-weight:600">${name} <span style="color:var(--mid);font-weight:500">· ${count} entr${count === 1 ? 'y' : 'ies'}</span>${fmtBadge}</div>
+      <div style="display:flex;gap:6px">
+        <button type="button" onclick="openFormatEditor('${key}','${q}')" style="font-size:10px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;cursor:pointer">🎛 Format</button>
+        <button type="button" onclick="openFinanceSheet('${key}','${q}')" style="font-size:10px;padding:5px 10px;border-radius:7px;border:none;background:var(--fire,#F26522);color:#fff;font-weight:700;cursor:pointer">Open Sheet</button>
+      </div>
+    </div>`;
   }
   box.innerHTML = html || '<div style="font-size:11px;color:var(--mid)">No finance companies configured yet.</div>';
+}
+
+// ════════════════════════════════════
+//  IN-APP EXCEL SHEET (view + copy/paste)
+// ════════════════════════════════════
+let _sheetKey = null, _sheetName = '', _sheetRows = [];
+
+function _sheetCopiedKey() { return 'kw_sheetCopied_' + _sheetKey; }
+function _sheetGetCopied() {
+  try { return new Set(JSON.parse(localStorage.getItem(_sheetCopiedKey()) || '[]')); }
+  catch (e) { return new Set(); }
+}
+function _sheetRid(r) { return String(r.entryId || r.id || ''); }
+function _sheetEsc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function _sheetTsv(v) { return String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' '); }
+
+let _sheetSel = new Set(), _sheetLast = -1;
+
+function openFinanceSheet(key, name) {
+  _sheetKey = key; _sheetName = name;
+  _sheetSel = new Set(); _sheetLast = -1;
+  document.getElementById('sheet-title').textContent = name;
+  renderFinanceSheet();
+  document.getElementById('sheet-overlay').classList.add('open');
+}
+function closeFinanceSheet() {
+  document.getElementById('sheet-overlay').classList.remove('open');
+  _sheetKey = null;
+}
+
+function renderFinanceSheet() {
+  if (!_sheetKey) return;
+  const wrap = document.getElementById('sheet-table-wrap');
+  const sTop = wrap.scrollTop, sLeft = wrap.scrollLeft;
+  const format = getFinanceFormat(_sheetKey);
+  const recs = DB.filter(r => (r.financeName || '').trim() && excelSyncKey(r.financeName) === _sheetKey).reverse();
+  recs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); // oldest first, like an Excel sheet
+  _sheetRows = recs;
+  const valid = new Set(recs.map(_sheetRid));
+  _sheetSel = new Set([..._sheetSel].filter(id => valid.has(id)));
+  const copied = _sheetGetCopied();
+  const newCount = recs.filter(r => !copied.has(_sheetRid(r))).length;
+  document.getElementById('sheet-info').textContent =
+    recs.length + ' entr' + (recs.length === 1 ? 'y' : 'ies') + ' · ' + newCount + ' not copied yet · tap rows to select (Shift+click for a range)';
+  const th = 'position:sticky;top:0;background:#111827;color:#fff;font-size:10.5px;padding:7px 9px;text-align:left;white-space:nowrap';
+  const td = 'font-size:11.5px;padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap';
+  let html = '<table style="border-collapse:collapse;width:100%"><thead><tr><th style="' + th + '"></th>' +
+    format.map(c => '<th style="' + th + '">' + _sheetEsc(c.label) + '</th>').join('') + '</tr></thead><tbody>';
+  recs.forEach((r, i) => {
+    const sel = _sheetSel.has(_sheetRid(r));
+    const isNew = !copied.has(_sheetRid(r));
+    const bg = sel ? '#DBEAFE' : (isNew ? '#FFF7ED' : '');
+    html += '<tr onclick="toggleSheetRow(' + i + ',event)" style="cursor:pointer;' + (bg ? 'background:' + bg : '') + '">' +
+      '<td style="' + td + '"><input type="checkbox" style="pointer-events:none" ' + (sel ? 'checked' : '') + '>' +
+      (isNew ? ' <span style="font-size:9px;font-weight:700;color:#C2410C">NEW</span>' : '') + '</td>' +
+      format.map(c => '<td style="' + td + '">' + _sheetEsc(fieldValue(r, c, i + 1)) + '</td>').join('') + '</tr>';
+  });
+  if (!recs.length) html += '<tr><td colspan="' + (format.length + 1) + '" style="padding:20px;text-align:center;color:var(--mid);font-size:12px">No entries yet for this finance.</td></tr>';
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+  wrap.scrollTop = sTop; wrap.scrollLeft = sLeft;
+  document.getElementById('sheet-copy-btn').textContent = '📋 Copy SELECTED (' + _sheetSel.size + ')';
+}
+
+function toggleSheetRow(i, ev) {
+  const r = _sheetRows[i]; if (!r) return;
+  if (ev && ev.shiftKey && _sheetLast > -1) {
+    const [lo, hi] = [Math.min(_sheetLast, i), Math.max(_sheetLast, i)];
+    for (let k = lo; k <= hi; k++) _sheetSel.add(_sheetRid(_sheetRows[k]));
+  } else {
+    const id = _sheetRid(r);
+    if (_sheetSel.has(id)) _sheetSel.delete(id); else _sheetSel.add(id);
+  }
+  _sheetLast = i;
+  renderFinanceSheet();
+}
+
+function sheetSelect(mode) {
+  const copied = _sheetGetCopied();
+  if (mode === 'all') _sheetSel = new Set(_sheetRows.map(_sheetRid));
+  else if (mode === 'new') _sheetSel = new Set(_sheetRows.filter(r => !copied.has(_sheetRid(r))).map(_sheetRid));
+  else _sheetSel = new Set();
+  renderFinanceSheet();
+}
+
+async function _sheetCopyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); return ok;
+  }
+}
+
+async function copyFinanceSheet() {
+  if (!_sheetKey) return;
+  const format = getFinanceFormat(_sheetKey);
+  const chosen = _sheetRows.map((r, i) => ({ r, srNo: i + 1 })).filter(p => _sheetSel.has(_sheetRid(p.r)));
+  if (!chosen.length) { toast('Select rows first'); return; }
+  const lines = chosen.map(p => format.map(c => _sheetTsv(fieldValue(p.r, c, p.srNo))).join('\t'));
+  if (document.getElementById('sheet-hdr').checked) lines.unshift(format.map(c => _sheetTsv(c.label)).join('\t'));
+  const ok = await _sheetCopyText(lines.join('\n'));
+  if (!ok) { toast('⚠ Copy failed — allow clipboard access'); return; }
+  const copied = _sheetGetCopied();
+  chosen.forEach(p => copied.add(_sheetRid(p.r)));
+  try { localStorage.setItem(_sheetCopiedKey(), JSON.stringify([...copied])); } catch (e) {}
+  _sheetSel = new Set();
+  toast('✓ Copied ' + chosen.length + ' row' + (chosen.length === 1 ? '' : 's') + ' — paste in Excel');
+  renderFinanceSheet();
 }
 
 // ════════════════════════════════════
@@ -11738,10 +11840,8 @@ async function formatEditorSave() {
   saveFinanceFormat(key, _fmtEditorCols);
   closeFormatEditor();
   renderExcelLinkPanel();
-  const fixed = await restampFinanceExcelHeader(key);
-  toast(fixed
-    ? '✓ Format saved — linked Excel header updated'
-    : '✓ Format saved for ' + name + (excelLinkSupported() ? ' — tap Reconnect to update the linked file\'s header' : ''));
+  if (_sheetKey) renderFinanceSheet();
+  toast('✓ Format saved for ' + name);
 }
 
 </script>
