@@ -6417,6 +6417,7 @@ function salOwed(id, ym) {
     let m = start; if (salMonthIdx(ym) - salMonthIdx(m) > 24) m = salAddMonths(ym, -24);
     for (; m < ym; m = salAddMonths(m, 1)) {
       const r = salRec(m, id);
+      if (salMoney(r.oldPend) > 0) items.push({ m, amt: salMoney(r.oldPend), old: true });   // ★ manually entered earlier pending
       if (r.paid || r.nosal || !salBaseFor(id, m)) continue;
       const av = salAdvState(id, m);
       const left = av.payable - salMoney(r.partPaid);
@@ -6428,7 +6429,8 @@ function salOwed(id, ym) {
 function salPendInfo(id, r, ym) {
   const prev = salOwed(id, ym), prevSum = prev.reduce((t, x) => t + x.amt, 0);
   const cur = (r.paid || r.nosal || !r.base) ? 0 : Math.max(0, r.net - (r.partPaid || 0));
-  return { prev, prevSum, cur, total: prevSum + cur, months: prev.length + (cur ? 1 : 0) };
+  const oldCur = salMoney(r.oldPend);
+  return { prev, prevSum, cur, oldCur, total: prevSum + oldCur + cur, months: prev.length + (oldCur ? 1 : 0) + (cur ? 1 : 0) };
 }
 function salPendColHTML(r, id, ym) {
   const p = salPendInfo(id, r, ym);
@@ -6437,7 +6439,8 @@ function salPendColHTML(r, id, ym) {
 }
 function salOweHTML(s, r, ym) {
   const P = salPendInfo(s.id, r, ym), prev = P.prev, cur = P.cur, total = P.total;
-  const L = prev.map(x => `<div><span>${salMonthName(x.m) + ' salary (unpaid)'}</span><b>${salInr(x.amt)}</b></div>`);
+  const L = prev.map(x => `<div><span>${x.old ? 'Earlier pending (added in ' + salMonthName(x.m) + ')' : salMonthName(x.m) + ' salary (unpaid)'}</span><b>${salInr(x.amt)}</b></div>`);
+  if (P.oldCur) L.push(`<div><span>Earlier pending (past months)</span><b>${salInr(P.oldCur)}</b></div>`);
   if (cur) L.push(`<div><span>${salMonthName(ym)} salary${r.advRec ? ' (after advance cut)' : ''}${r.partPaid ? ' (balance)' : ''}</span><b>${salInr(cur)}</b></div>`);
   return `<div class="sal-owe-t">NET PAYABLE — ALL UNPAID MONTHS</div>
     <div class="sal-owe-n">${total ? salInr(total) : '₹0 — nothing pending ✓'}</div>
@@ -6460,7 +6463,7 @@ function salCalc(s, ym) {
   const pays = Array.isArray(r.pays) ? r.pays.filter(x => x && salMoney(x.amt)) : [];
   const paysAmt = pays.reduce((t, x) => t + salMoney(x.amt), 0), paysAdv = pays.reduce((t, x) => t + salMoney(x.adv), 0);
   const cashGiven = paysAmt + salMoney(r.given) + Math.max(0, av.extra - paysAdv);   // every rupee physically handed over this month
-  return { pays, cashGiven, c, base, givenOn: r.givenOn || '', nosal: !!r.nosal, cut: !!r.cut, partPaid: salMoney(r.partPaid), perDay, lost, absDed, bonus, other, due: av.due, advOpen: av.open, advRec: av.rec, advNew: av.add, advGive: av.extra, advOn: r.advOn || '', given: av.given, advBal: av.bal, advItems: [], net, paid: !!r.paid, paidOn: r.paidOn || '', note: r.note || '' };
+  return { oldPend: salMoney(r.oldPend), pays, cashGiven, c, base, givenOn: r.givenOn || '', nosal: !!r.nosal, cut: !!r.cut, partPaid: salMoney(r.partPaid), perDay, lost, absDed, bonus, other, due: av.due, advOpen: av.open, advRec: av.rec, advNew: av.add, advGive: av.extra, advOn: r.advOn || '', given: av.given, advBal: av.bal, advItems: [], net, paid: !!r.paid, paidOn: r.paidOn || '', note: r.note || '' };
 }
 function salStaff(ym) { return attMonthStaff(ym); }
 
@@ -6574,12 +6577,12 @@ function renderSalary() {
 
 function salRenderSummary() {
   const ym = _salMonth, staff = salStaff(ym);
-  let total = 0, paid = 0, advBal = 0;
-  staff.forEach(s => { const r = salCalc(s, ym); total += r.net; advBal += r.advBal; if (r.paid) paid += r.net; else paid += Math.min(r.partPaid || 0, r.net); });
+  let total = 0, paid = 0, advBal = 0, pendAll = 0;
+  staff.forEach(s => { const r = salCalc(s, ym); pendAll += salPendInfo(s.id, r, ym).total; total += r.net; advBal += r.advBal; if (r.paid) paid += r.net; else paid += Math.min(r.partPaid || 0, r.net); });
   document.getElementById('sal-summary').innerHTML =
     `<div class="sal-tile T"><b>${salInr(total)}</b><span>Total payable</span></div>` +
     `<div class="sal-tile P"><b>${salInr(paid)}</b><span>Paid</span></div>` +
-    `<div class="sal-tile D"><b>${salInr(total - paid)}</b><span>Pending</span></div>` +
+    `<div class="sal-tile D"><b>${salInr(pendAll)}</b><span>Pending</span></div>` +
     `<div class="sal-tile V"><b>${salInr(advBal)}</b><span>Advance balance</span></div>`;
 }
 
@@ -6623,6 +6626,11 @@ function salItemHTML(s, ym) {
             <input id="sal-advon-${id}" type="date" value="${attEsc(rec.advOn || '')}" onchange="salEdit('${id}','advOn',this.value)"></div>
         </div>
         <div class="sal-advline" id="sal-advstats-${id}">${salAdvStatsHTML(r)}</div>
+      </div>
+      <div class="sal-advblk" style="background:#FFFBEB;border-color:#FDE68A">
+        <div class="sal-advblk-t" style="color:#B45309">📌 EARLIER PENDING (past months)</div>
+        <div class="sal-fields"><div class="sal-f full"><label for="sal-oldpend-${id}">PENDING SALARY OF PAST MONTHS (₹) — stays in Pending until paid</label>
+          <input id="sal-oldpend-${id}" type="number" min="0" inputmode="decimal" placeholder="e.g. 5000" value="${val(rec.oldPend)}" oninput="salEdit('${id}','oldPend',this.value)"></div></div>
       </div>
       <details class="sal-more"${(!salBaseFor(id, ym) || rec.bonus || rec.adv || rec.note || rec.given) ? ' open' : ''}>
         <summary>✎ Salary, bonus, deduction, note</summary>
@@ -6701,6 +6709,7 @@ function salActsHTML(id, r) {
       ? `<button class="sal-btn unpay" onclick="salSetPaid('${id}',false)">↩ Mark as unpaid</button>`
       : `<button class="sal-btn pay" onclick="salPayDialog('${id}')"${okPay}>${r.partPaid ? '✓ Pay balance' : '✓ Mark as paid'}</button>`) +
     (!r.paid && r.partPaid ? `<button class="sal-btn" onclick="salSetPaid('${id}',false)">↩ Clear part payment</button>` : '') +
+    (r.paid && salPendInfo(id, r, _salMonth).total > 0 ? `<button class="sal-btn pay" onclick="salPayDialog('${id}')">✓ Pay earlier pending</button>` : '') +
     `<button class="sal-btn" onclick="salPayslip('${id}')"${r.base ? '' : ' disabled style="opacity:.5"'}>🧾 Payslip</button>` +
     (paidTxt ? `<div class="att-hint" style="width:100%;margin:0">${paidTxt}</div>` : '') +
     `<div style="display:flex;gap:8px;width:100%">${cutBtn}${nsBtn}</div>`;
@@ -6842,7 +6851,8 @@ function salApplyPayment(id, amt) {
   if (!amt) { toast('⚠ Enter the amount paid'); return; }
   const s = ATT_STAFF.find(x => x.id === id); if (!s) return;
   const ym = _salMonth, r = salCalc(s, ym), P = salPendInfo(id, r, ym), today = attTodayStr();
-  const items = P.prev.map(x => ({ m: x.m, owed: x.amt }));
+  const items = P.prev.map(x => ({ m: x.m, owed: x.amt, old: !!x.old }));
+  if (P.oldCur > 0) items.push({ m: ym, owed: P.oldCur, old: true });
   if (P.cur > 0) items.push({ m: ym, owed: P.cur });
   const recOf = m => { const mm = SAL_REC[m] || (SAL_REC[m] = {}); return mm[id] || (mm[id] = {}); };
   const touched = new Set([ym]);
@@ -6850,6 +6860,11 @@ function salApplyPayment(id, amt) {
   items.forEach(it => {                                   // oldest month first
     if (rem <= 0) { left += it.owed; return; }
     const rc = recOf(it.m); touched.add(it.m);
+    if (it.old) {                                          // earlier pending entered by hand
+      if (rem >= it.owed) { delete rc.oldPend; rem -= it.owed; }
+      else { rc.oldPend = it.owed - rem; left += it.owed - rem; rem = 0; }
+      return;
+    }
     if (rem >= it.owed) { rc.paid = true; rc.paidOn = today; delete rc.partPaid; rem -= it.owed; }
     else { rc.partPaid = (rc.partPaid || 0) + rem; left += it.owed - rem; rem = 0; }
   });
