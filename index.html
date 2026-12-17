@@ -6457,7 +6457,10 @@ function salCalc(s, ym) {
   const bonus = salMoney(r.bonus), other = salMoney(r.adv);
   const av = salAdvState(s.id, ym);
   const net = av.payable;
-  return { c, base, givenOn: r.givenOn || '', nosal: !!r.nosal, cut: !!r.cut, partPaid: salMoney(r.partPaid), perDay, lost, absDed, bonus, other, due: av.due, advOpen: av.open, advRec: av.rec, advNew: av.add, advGive: av.extra, advOn: r.advOn || '', given: av.given, advBal: av.bal, advItems: [], net, paid: !!r.paid, paidOn: r.paidOn || '', note: r.note || '' };
+  const pays = Array.isArray(r.pays) ? r.pays.filter(x => x && salMoney(x.amt)) : [];
+  const paysAmt = pays.reduce((t, x) => t + salMoney(x.amt), 0), paysAdv = pays.reduce((t, x) => t + salMoney(x.adv), 0);
+  const cashGiven = paysAmt + salMoney(r.given) + Math.max(0, av.extra - paysAdv);   // every rupee physically handed over this month
+  return { pays, cashGiven, c, base, givenOn: r.givenOn || '', nosal: !!r.nosal, cut: !!r.cut, partPaid: salMoney(r.partPaid), perDay, lost, absDed, bonus, other, due: av.due, advOpen: av.open, advRec: av.rec, advNew: av.add, advGive: av.extra, advOn: r.advOn || '', given: av.given, advBal: av.bal, advItems: [], net, paid: !!r.paid, paidOn: r.paidOn || '', note: r.note || '' };
 }
 function salStaff(ym) { return attMonthStaff(ym); }
 
@@ -6655,6 +6658,8 @@ function salLedgerHTML(id, r) {
   const L = [];
   if (r.advOpen) L.push(`<div>Advance before this month: <b>${salInr(r.advOpen)}</b></div>`);
   if (r.advRec) L.push(`<div>Cancelled from this month's salary: <b>− ${salInr(r.advRec)}</b></div>`);
+  (r.pays || []).forEach(x => L.push(`<div>💰 Cash given${x.on ? ' on <b>' + attLongDate(x.on) + '</b>' : ''}: <b>${salInr(x.amt)}</b> <span>(${salInr(x.sal)} salary${salMoney(x.adv) ? ' + ' + salInr(x.adv) + ' advance' : ''})</span></div>`));
+  if (r.cashGiven) L.push(`<div>Total cash given this month: <b>${salInr(r.cashGiven)}</b></div>`);
   if (r.given) L.push(`<div>Amount given${r.givenOn ? ' on <b>' + attLongDate(r.givenOn) + '</b>' : ''}: <b>${salInr(r.given)}</b></div>`);
   if (r.advGive) L.push(`<div>Advance given${r.advOn ? ' on <b>' + attLongDate(r.advOn) + '</b>' : ''}: <b>+ ${salInr(r.advGive)}</b></div>`);
   if (r.advNew) L.push(`<div>New advance (given ${salInr(r.given)} − payable ${salInr(r.net)}): <b>+ ${salInr(r.advNew)}</b></div>`);
@@ -6676,6 +6681,7 @@ function salCalcHTML(r) {
     rows.push(`<div class="sal-line minus"><span>Already paid</span><b>− ${salInr(r.partPaid)}</b></div>`);
     rows.push(`<div class="sal-line net"><span>Balance to pay</span><b>${salInr(Math.max(0, r.net - r.partPaid))}</b></div>`);
   }
+  if (r.cashGiven) rows.push(`<div class="sal-line info"><span>💰 Total cash given</span><b>${salInr(r.cashGiven)}</b></div>`);
   if (r.advBal) rows.push(`<div class="sal-line info"><span>Advance balance after this month</span><b>${salInr(r.advBal)}</b></div>`);
   return rows.join('');
 }
@@ -6689,7 +6695,7 @@ function salActsHTML(id, r) {
       ? `<button class="sal-btn" style="${small}border-color:#2563eb;color:#2563eb" onclick="salToggleCut('${id}')">↩ Undo advance cut</button>`
       : `<button class="sal-btn" style="${small}" onclick="salToggleCut('${id}')">✂ Cut salary from advance</button>`)
     : '';
-  const paidTxt = r.paid ? `Paid on ${attLongDate(r.paidOn || attTodayStr())}` : '';
+  const paidTxt = (r.paid ? `Paid on ${attLongDate(r.paidOn || attTodayStr())}` : '') + (r.cashGiven ? `${r.paid ? ' · ' : ''}💰 ${salInr(r.cashGiven)} given in cash` + (r.advNew + r.advGive > 0 ? ` (${salInr(r.cashGiven - (r.advNew + r.advGive))} salary + ${salInr(r.advNew + r.advGive)} advance)` : '') : '');
   const okPay = r.base && !r.nosal ? '' : ' disabled style="opacity:.5"';
   return (r.paid
       ? `<button class="sal-btn unpay" onclick="salSetPaid('${id}',false)">↩ Mark as unpaid</button>`
@@ -6850,6 +6856,7 @@ function salApplyPayment(id, amt) {
   if (rem > 0) {                                          // more than pending → advance
     const rc = recOf(ym); rc.advGive = (rc.advGive || 0) + rem; if (!rc.advOn) rc.advOn = today;
   }
+  { const rc = recOf(ym); (rc.pays = Array.isArray(rc.pays) ? rc.pays : []).push({ amt: amt, sal: amt - rem, adv: rem, on: today }); }   // ★ keep a record of the cash given
   salPersistRec();
   touched.forEach(m => { clearTimeout(_salSaveT[m]); salSaveMonth(m); });
   const ov = document.getElementById('sal-pay-ov'); if (ov) ov.remove();
@@ -6891,7 +6898,7 @@ function salSetPaid(id, paid) {
   if (paid && !salCalc(s, ym).base) { toast('⚠ Enter the monthly salary first'); return; }
   const m = SAL_REC[ym] || (SAL_REC[ym] = {});
   const r = m[id] || (m[id] = {});
-  if (paid) { r.paid = true; r.paidOn = attTodayStr(); } else { delete r.paid; delete r.paidOn; delete r.partPaid; if (!Object.keys(r).length) delete m[id]; }
+  if (paid) { r.paid = true; r.paidOn = attTodayStr(); } else { delete r.paid; delete r.paidOn; delete r.partPaid; delete r.pays; if (!Object.keys(r).length) delete m[id]; }
   clearTimeout(_salSaveT[ym]);
   salSaveMonth(ym);
   salRefreshItem(id);
@@ -6920,10 +6927,10 @@ function salSaveSettings() {
 function salExportCSV() {
   const ym = _salMonth, staff = salStaff(ym);
   if (!staff.length) { toast('⚠ No staff to export'); return; }
-  const head = ['Name', 'Role', 'Salary month', 'Monthly salary', 'Present', 'Half day', 'Absent', 'Leave', 'Bonus/Overtime', 'Advance recovery', 'Other deduction', 'Amount given', 'Date given', 'Advance given', 'Advance date', 'Payable', 'Advance balance', 'Status', 'Paid on', 'Note'];
+  const head = ['Name', 'Role', 'Salary month', 'Monthly salary', 'Present', 'Half day', 'Absent', 'Leave', 'Bonus/Overtime', 'Advance recovery', 'Other deduction', 'Total cash given', 'Amount given', 'Date given', 'Advance given', 'Advance date', 'Payable', 'Advance balance', 'Status', 'Paid on', 'Note'];
   const rows = [head].concat(staff.map(s => {
     const r = salCalc(s, ym);
-    return [s.name, s.role || '', ym, Math.round(r.base), r.c.P, r.c.H, r.c.A, r.c.L, Math.round(r.bonus), Math.round(r.advRec), Math.round(r.other), Math.round(r.given), r.givenOn, Math.round(r.advGive), r.advOn, Math.round(r.net), Math.round(r.advBal), r.nosal ? 'No salary' : (r.paid ? 'Paid' : 'Pending'), r.paidOn, r.note];
+    return [s.name, s.role || '', ym, Math.round(r.base), r.c.P, r.c.H, r.c.A, r.c.L, Math.round(r.bonus), Math.round(r.advRec), Math.round(r.other), Math.round(r.cashGiven), Math.round(r.given), r.givenOn, Math.round(r.advGive), r.advOn, Math.round(r.net), Math.round(r.advBal), r.nosal ? 'No salary' : (r.paid ? 'Paid' : 'Pending'), r.paidOn, r.note];
   }));
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
   const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -6956,6 +6963,7 @@ ${row('Present', attNum(r.c.P))}${row('Half day', attNum(r.c.H))}${row('Absent',
 ${row('Monthly salary', salInr(r.base))}${r.nosal ? row('Absent whole month – no salary', '− ' + salInr(r.base)) : ''}
 ${r.bonus ? row('Bonus / overtime', '+ ' + salInr(r.bonus)) : ''}${r.advRec ? row('Advance recovery', '− ' + salInr(r.advRec)) : ''}${r.other ? row('Other deduction', '− ' + salInr(r.other)) : ''}
 ${row('Net payable', salInr(r.net), 'net')}</table>
+${r.cashGiven ? `<p style="font-size:12px;color:#333;margin-top:12px"><b>Cash given: ${salInr(r.cashGiven)}</b>${(r.pays || []).map(x => '<br>' + (x.on ? attLongDate(x.on) + ' — ' : '') + salInr(x.amt) + ' (' + salInr(x.sal) + ' salary' + (salMoney(x.adv) ? ' + ' + salInr(x.adv) + ' advance' : '') + ')').join('')}</p>` : ''}
 ${r.advBal ? `<p style="font-size:12px;color:#555;margin-top:12px">Advance balance still to recover: ${salInr(r.advBal)}</p>` : ''}
 ${r.note ? `<p style="font-size:12px;color:#555;margin-top:6px">Note: ${attEsc(r.note)}</p>` : ''}
 <div class="sig"><div>Employer signature</div><div>Employee signature</div></div></body></html>`);
